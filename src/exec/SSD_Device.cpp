@@ -68,6 +68,26 @@ SSD_Device::SSD_Device(Device_Parameter_Set* parameters, std::vector<IO_Flow_Par
 			average_flash_read_latency = (read_latencies[0] + read_latencies[1] + read_latencies[2]) / 3;
 			average_flash_write_latency = (write_latencies[0] + write_latencies[1] + write_latencies[2]) / 3;
 			break;
+			// ========== 新增QLC分支（关键修改1） ==========
+		case Flash_Technology_Type::QLC:
+			// QLC是4比特每单元，对应4个延迟层级：LSB、CSB1、CSB2、MSB
+			read_latencies = new sim_time_type[4];
+			read_latencies[0] = parameters->Flash_Parameters.Page_Read_Latency_LSB;    // 最低有效位
+			read_latencies[1] = parameters->Flash_Parameters.Page_Read_Latency_CSB1;   // 次低有效位1
+			read_latencies[2] = parameters->Flash_Parameters.Page_Read_Latency_CSB2;   // 次低有效位2
+			read_latencies[3] = parameters->Flash_Parameters.Page_Read_Latency_MSB;    // 最高有效位
+
+			write_latencies = new sim_time_type[4];
+			write_latencies[0] = parameters->Flash_Parameters.Page_Program_Latency_LSB;
+			write_latencies[1] = parameters->Flash_Parameters.Page_Program_Latency_CSB1;
+			write_latencies[2] = parameters->Flash_Parameters.Page_Program_Latency_CSB2;
+			write_latencies[3] = parameters->Flash_Parameters.Page_Program_Latency_MSB;
+
+			// 计算QLC平均读写延迟（4个层级的平均值）
+			average_flash_read_latency = (read_latencies[0] + read_latencies[1] + read_latencies[2] + read_latencies[3]) / 4;
+			average_flash_write_latency = (write_latencies[0] + write_latencies[1] + write_latencies[2] + write_latencies[3]) / 4;
+			break;
+			// ========== QLC分支结束 ==========
 		default:
 			throw std::invalid_argument("The specified flash technologies is not supported");
 		}

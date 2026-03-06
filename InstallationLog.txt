@@ -1,0 +1,8 @@
+************************************* Invoked: ÖÜÈý 3ÔÂ 4 15:47:41 2026
+[0] Arguments: C:\Users\Lenovo\AppData\Local\Temp\msys2-installer.exe, in, --confirm-command, --wait
+[8] Operations sanity check succeeded.
+[13] Using metadata cache from "C:/Users/Lenovo/AppData/Local/cache\\qt-installer-framework\\d75f1c19-3379-3717-ae8d-1404b51494a9"
+[13] Found 0 cached items.
+[16] Loaded control script ":/metadata/installer-config/control_js.js"
+[16] No target directory specified, using default value: ""
+[16] Warning: The installation path cannot be empty, please specify a valid directory.

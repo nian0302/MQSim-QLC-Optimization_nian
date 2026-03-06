@@ -1,0 +1,42 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+
+
+    
+
+    {
+      "name": "Run MQSim",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "c:\\Users\\Lenovo\\source\\repos\\MQSim\\MQSim.exe",
+      "args": [
+        "-i",
+        "c:\\Users\\Lenovo\\source\\repos\\MQSim\\ssdconfig.xml",
+        "-w",
+        "c:\\Users\\Lenovo\\source\\repos\\MQSim\\workload.xml"
+      ],
+      "stopAtEntry": false,
+      "cwd": "c:\\Users\\Lenovo\\source\\repos\\MQSim",
+      "environment": [],
+      "externalConsole": true,
+      "miDebuggerPath": "C:\\msys64\\mingw64\\bin\\gdb.exe"
+    },
+    {
+      "name": "Debug MQSim",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "c:\\Users\\Lenovo\\source\\repos\\MQSim\\MQSim.exe",
+      "args": [
+        "-i",
+        "c:\\Users\\Lenovo\\source\\repos\\MQSim\\ssdconfig.xml",
+        "-w",
+        "c:\\Users\\Lenovo\\source\\repos\\MQSim\\workload.xml"
+      ],
+      "cwd": "c:\\Users\\Lenovo\\source\\repos\\MQSim",
+      "environment": [],
+      "externalConsole": true,
+      "miDebuggerPath": "C:\\msys64\\mingw64\\bin\\gdb.exe"
+    }
+  ]
+}

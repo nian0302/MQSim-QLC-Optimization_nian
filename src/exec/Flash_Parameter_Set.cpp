@@ -5,22 +5,26 @@
 
 Flash_Technology_Type Flash_Parameter_Set::Flash_Technology = Flash_Technology_Type::MLC;
 NVM::FlashMemory::Command_Suspension_Mode Flash_Parameter_Set::CMD_Suspension_Support = NVM::FlashMemory::Command_Suspension_Mode::ERASE;
-sim_time_type Flash_Parameter_Set::Page_Read_Latency_LSB = 75000;
-sim_time_type Flash_Parameter_Set::Page_Read_Latency_CSB = 75000;
-sim_time_type Flash_Parameter_Set::Page_Read_Latency_MSB = 75000;
-sim_time_type Flash_Parameter_Set::Page_Program_Latency_LSB = 750000;
-sim_time_type Flash_Parameter_Set::Page_Program_Latency_CSB = 750000;
-sim_time_type Flash_Parameter_Set::Page_Program_Latency_MSB = 750000;
-sim_time_type Flash_Parameter_Set::Block_Erase_Latency = 3800000;//Block erase latency in nano-seconds
+sim_time_type Flash_Parameter_Set::Page_Read_Latency_LSB = 80000;
+sim_time_type Flash_Parameter_Set::Page_Read_Latency_CSB = 85000;
+sim_time_type Flash_Parameter_Set::Page_Read_Latency_MSB = 85000;
+sim_time_type Flash_Parameter_Set::Page_Read_Latency_CSB1 = 90000;   // QLC用CSB1
+sim_time_type Flash_Parameter_Set::Page_Read_Latency_CSB2 = 90000;   // QLC用CSB2
+sim_time_type Flash_Parameter_Set::Page_Program_Latency_LSB = 1500000;
+sim_time_type Flash_Parameter_Set::Page_Program_Latency_CSB = 1500000;
+sim_time_type Flash_Parameter_Set::Page_Program_Latency_MSB = 1500000;
+sim_time_type Flash_Parameter_Set::Page_Program_Latency_CSB1 = 1500000;// QLC用CSB1
+sim_time_type Flash_Parameter_Set::Page_Program_Latency_CSB2 = 1500000;// QLC用CSB2
+sim_time_type Flash_Parameter_Set::Block_Erase_Latency = 10000000;//Block erase latency in nano-seconds
 unsigned int Flash_Parameter_Set::Block_PE_Cycles_Limit = 10000;
 sim_time_type Flash_Parameter_Set::Suspend_Erase_Time = 700000;//in nano-seconds
 sim_time_type Flash_Parameter_Set::Suspend_Program_Time = 100000;//in nano-seconds
-unsigned int Flash_Parameter_Set::Die_No_Per_Chip = 2;
-unsigned int Flash_Parameter_Set::Plane_No_Per_Die = 2;
-unsigned int Flash_Parameter_Set::Block_No_Per_Plane = 2048;
-unsigned int Flash_Parameter_Set::Page_No_Per_Block = 256;//Page no per block
-unsigned int Flash_Parameter_Set::Page_Capacity = 8192;//Flash page capacity in bytes
-unsigned int Flash_Parameter_Set::Page_Metadat_Capacity = 1872;//Flash page capacity in bytes
+unsigned int Flash_Parameter_Set::Die_No_Per_Chip = 4;
+unsigned int Flash_Parameter_Set::Plane_No_Per_Die = 6;
+unsigned int Flash_Parameter_Set::Block_No_Per_Plane = 308;
+unsigned int Flash_Parameter_Set::Page_No_Per_Block = 10272;//Page no per block
+unsigned int Flash_Parameter_Set::Page_Capacity = 16384;//Flash page capacity in bytes
+unsigned int Flash_Parameter_Set::Page_Metadat_Capacity = 2560;//Flash page capacity in bytes
 
 
 void Flash_Parameter_Set::XML_serialize(Utils::XmlWriter& xmlwriter)
@@ -41,6 +45,10 @@ void Flash_Parameter_Set::XML_serialize(Utils::XmlWriter& xmlwriter)
 		break;
 	case Flash_Technology_Type::TLC:
 		val = "TLC";
+		break;
+		// ========== 关键修改2：新增QLC的序列化分支 ==========
+	case Flash_Technology_Type::QLC:
+		val = "QLC";
 		break;
 	default:
 		break;
@@ -76,6 +84,15 @@ void Flash_Parameter_Set::XML_serialize(Utils::XmlWriter& xmlwriter)
 	val = std::to_string(Page_Read_Latency_CSB);
 	xmlwriter.Write_attribute_string(attr, val);
 
+	// ========== 关键修改3：新增QLC读取延迟参数的序列化 ==========
+	attr = "Page_Read_Latency_CSB1";
+	val = std::to_string(Page_Read_Latency_CSB1);
+	xmlwriter.Write_attribute_string(attr, val);
+
+	attr = "Page_Read_Latency_CSB2";
+	val = std::to_string(Page_Read_Latency_CSB2);
+	xmlwriter.Write_attribute_string(attr, val);
+
 	attr = "Page_Read_Latency_MSB";
 	val = std::to_string(Page_Read_Latency_MSB);
 	xmlwriter.Write_attribute_string(attr, val);
@@ -86,6 +103,15 @@ void Flash_Parameter_Set::XML_serialize(Utils::XmlWriter& xmlwriter)
 
 	attr = "Page_Program_Latency_CSB";
 	val = std::to_string(Page_Program_Latency_CSB);
+	xmlwriter.Write_attribute_string(attr, val);
+
+	// ========== 关键修改4：新增QLC编程延迟参数的序列化 ==========
+	attr = "Page_Program_Latency_CSB1";
+	val = std::to_string(Page_Program_Latency_CSB1);
+	xmlwriter.Write_attribute_string(attr, val);
+
+	attr = "Page_Program_Latency_CSB2";
+	val = std::to_string(Page_Program_Latency_CSB2);
 	xmlwriter.Write_attribute_string(attr, val);
 
 	attr = "Page_Program_Latency_MSB";
@@ -151,6 +177,9 @@ void Flash_Parameter_Set::XML_deserialize(rapidxml::xml_node<> *node)
 					Flash_Technology = Flash_Technology_Type::MLC;
 				else if (strcmp(val.c_str(), "TLC") == 0)
 					Flash_Technology = Flash_Technology_Type::TLC;
+				// ========== 关键修改5：新增QLC的反序列化分支 ==========
+				else if (strcmp(val.c_str(), "QLC") == 0)
+					Flash_Technology = Flash_Technology_Type::QLC;
 				else PRINT_ERROR("Unknown flash technology type specified in the input file")
 			}
 			else if (strcmp(param->name(), "CMD_Suspension_Support") == 0)
@@ -177,6 +206,18 @@ void Flash_Parameter_Set::XML_deserialize(rapidxml::xml_node<> *node)
 				std::string val = param->value();
 				Page_Read_Latency_CSB = std::stoull(val);
 			}
+			// ========== 关键修改6：新增QLC读取延迟CSB1/CSB2的反序列化 ==========
+			else if (strcmp(param->name(), "Page_Read_Latency_CSB1") == 0)
+			{
+				std::string val = param->value();
+				Page_Read_Latency_CSB1 = std::stoull(val);
+			}
+			else if (strcmp(param->name(), "Page_Read_Latency_CSB2") == 0)
+			{
+				std::string val = param->value();
+				Page_Read_Latency_CSB2 = std::stoull(val);
+			}
+
 			else if (strcmp(param->name(), "Page_Read_Latency_MSB") == 0)
 			{
 				std::string val = param->value();
@@ -191,6 +232,17 @@ void Flash_Parameter_Set::XML_deserialize(rapidxml::xml_node<> *node)
 			{
 				std::string val = param->value();
 				Page_Program_Latency_CSB = std::stoull(val);
+			}
+			// ========== 关键修改7：新增QLC编程延迟CSB1/CSB2的反序列化 ==========
+			else if (strcmp(param->name(), "Page_Program_Latency_CSB1") == 0)
+			{
+				std::string val = param->value();
+				Page_Program_Latency_CSB1 = std::stoull(val);
+			}
+			else if (strcmp(param->name(), "Page_Program_Latency_CSB2") == 0)
+			{
+				std::string val = param->value();
+				Page_Program_Latency_CSB2 = std::stoull(val);
 			}
 			else if (strcmp(param->name(), "Page_Program_Latency_MSB") == 0)
 			{
