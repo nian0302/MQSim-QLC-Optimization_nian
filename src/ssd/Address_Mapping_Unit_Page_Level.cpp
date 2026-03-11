@@ -294,9 +294,9 @@ namespace SSD_Components
 			*  is calculated at this level and then pass it to the constructors of mapping domains
 			* entry size = sizeOf(lpa) + sizeOf(ppn) + sizeOf(bit vector that shows written sectors of a page)
 			*/
-			CMT_entry_size = (unsigned int)std::ceil(((2 * std::log2(total_physical_pages_no)) + sector_no_per_page) / 8);
+			CMT_entry_size = 4;
 			//In GTD we do not need to store lpa
-			GTD_entry_size = (unsigned int)std::ceil((std::log2(total_physical_pages_no) + sector_no_per_page) / 8);
+			GTD_entry_size = 4;
 			no_of_translation_entries_per_page = (SectorsPerPage * SECTOR_SIZE_IN_BYTE) / GTD_entry_size;
 
 			Cached_Mapping_Table* sharedCMT = NULL;
@@ -1658,8 +1658,9 @@ namespace SSD_Components
 	inline void Address_Mapping_Unit_Page_Level::handle_transaction_serviced_signal_from_PHY(NVM_Transaction_Flash* transaction)
 	{
 		//First check if the transaction source is Mapping Module
-		if (transaction->Source != Transaction_Source_Type::MAPPING)
+		if (transaction->Source != Transaction_Source_Type::MAPPING) {
 			return;
+		}
 
 		if (_my_instance->ideal_mapping_table)
 			throw std::logic_error("There should not be any flash read/write when ideal mapping is enabled!");

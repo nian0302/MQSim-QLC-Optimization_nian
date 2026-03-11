@@ -67,8 +67,8 @@
 				 <Plane_No_Per_Die>6</Plane_No_Per_Die>
 				 <Block_No_Per_Plane>308</Block_No_Per_Plane>
 				 <Page_No_Per_Block>10272</Page_No_Per_Block>
-				 <Page_Capacity>16384</Page_Capacity>
-				 <Page_Metadat_Capacity>2560</Page_Metadat_Capacity>
+				 <Page_Capacity>4096</Page_Capacity>
+				 <Page_Metadat_Capacity>640</Page_Metadat_Capacity>
 		</Flash_Parameter_Set>
 	</Device_Parameter_Set>
 <Output>

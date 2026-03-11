@@ -301,8 +301,9 @@ namespace SSD_Components
 					it++;
 				}
 
-			if (transaction_dispatch_slots.size() > 0)
+			if (transaction_dispatch_slots.size() > 0) {
 				_NVMController->Send_command_to_chip(transaction_dispatch_slots);
+			}
 			transaction_dispatch_slots.clear();
 			dieID = (dieID + 1) % die_no_per_chip;
 		}
